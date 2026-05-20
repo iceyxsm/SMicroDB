@@ -161,6 +161,7 @@ const TableNode: Component<TableNodeProps> = (props) => {
                 "justify-content": "space-between",
                 "align-items": "center",
                 cursor: "default",
+                "border-bottom": "1px solid var(--color-border)",
               }}
               onMouseEnter={() => setHoveredCol(column.id)}
               onMouseLeave={() => setHoveredCol(null)}
