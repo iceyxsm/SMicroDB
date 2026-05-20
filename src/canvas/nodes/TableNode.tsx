@@ -65,14 +65,14 @@ const TableNode: Component<TableNodeProps> = (props) => {
           "font-weight": "600",
           "font-size": "13px",
           "border-bottom": "1px solid var(--color-border)",
-          background: "var(--color-surface)",
+          background: "var(--color-bg)",
           color: "var(--color-text)",
         }}
       >
         {props.table.name}
       </div>
 
-      <div style={{ padding: "6px 0", background: "var(--color-bg)" }}>
+      <div style={{ padding: "6px 0", background: "var(--color-surface)" }}>
         <For each={props.table.columns}>
           {(column: Column) => (
             <div

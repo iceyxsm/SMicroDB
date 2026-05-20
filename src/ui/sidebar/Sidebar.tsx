@@ -202,9 +202,9 @@ interface TableTabContentProps {
 const TableTabContent: Component<TableTabContentProps> = (props) => {
   return (
     <>
-      <div style={{ padding: "8px", "flex-shrink": "0" }}>
-        <div style={{ display: "flex", gap: "6px", "align-items": "center" }}>
-          <div style={{ flex: "1", display: "flex", "align-items": "center", gap: "6px", padding: "5px 8px", border: "1px solid var(--color-border)", "border-radius": "var(--radius-sm)", background: "var(--color-bg)" }}>
+      <div style={{ padding: "8px 2px", "flex-shrink": "0" }}>
+        <div style={{ display: "flex", gap: "6px", "align-items": "stretch" }}>
+          <div style={{ flex: "1", display: "flex", "align-items": "center", gap: "6px", padding: "7px 8px", border: "1px solid var(--color-border)", "border-radius": "var(--radius-sm)", background: "var(--color-bg)" }}>
             <Search size={12} color="var(--color-text-muted)" />
             <input
               type="text"
@@ -221,8 +221,7 @@ const TableTabContent: Component<TableTabContentProps> = (props) => {
               display: "flex",
               "align-items": "center",
               "justify-content": "center",
-              width: "28px",
-              height: "28px",
+              width: "32px",
               border: "1px solid var(--color-border)",
               background: props.dbmlOpen() ? "var(--color-border)" : "rgba(255,255,255,0.08)",
               color: "var(--color-primary)",
@@ -238,7 +237,7 @@ const TableTabContent: Component<TableTabContentProps> = (props) => {
               display: "flex",
               "align-items": "center",
               gap: "4px",
-              padding: "5px 10px",
+              padding: "7px 12px",
               border: "none",
               background: "var(--color-primary)",
               color: "#fff",
@@ -247,6 +246,7 @@ const TableTabContent: Component<TableTabContentProps> = (props) => {
               "font-size": "11px",
               "font-weight": "500",
               "white-space": "nowrap",
+              "margin-left": "auto",
             }}
           >
             <Plus size={12} />
