@@ -1,4 +1,7 @@
 import { type Component, createSignal, For, Show } from "solid-js";
+import { Portal } from "solid-js/web";
+import { useFloating } from "solid-floating-ui";
+import { offset, flip, shift } from "@floating-ui/dom";
 import { Key } from "lucide-solid";
 import type { Column, Table } from "@core/types";
 import type { Position } from "@core/types";
@@ -47,12 +50,11 @@ const Badge: Component<BadgeProps> = (props) => (
   </span>
 );
 
-interface ColumnTooltipProps {
+interface ColumnTooltipContentProps {
   column: Column;
-  rect: { top: number; right: number; height: number };
 }
 
-const ColumnTooltip: Component<ColumnTooltipProps> = (props) => {
+const ColumnTooltipContent: Component<ColumnTooltipContentProps> = (props) => {
   const badges = () => {
     const items: { label: string; color: string }[] = [];
     if (props.column.primaryKey) items.push({ label: "Primary", color: "#6366f1" });
@@ -63,25 +65,10 @@ const ColumnTooltip: Component<ColumnTooltipProps> = (props) => {
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        left: `${props.rect.right + 8}px`,
-        top: `${props.rect.top + props.rect.height / 2}px`,
-        transform: "translateY(-50%)",
-        background: "#3a3a3a",
-        border: "1px solid #555",
-        "border-radius": "var(--radius-md)",
-        padding: "10px 14px",
-        "min-width": "180px",
-        "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.4)",
-        "z-index": "9999",
-        "pointer-events": "none",
-      }}
-    >
+    <>
       <div style={{ display: "flex", "justify-content": "space-between", "align-items": "center", "margin-bottom": "6px" }}>
         <span style={{ "font-size": "13px", "font-weight": "600", color: "#e0e0e0" }}>{props.column.name}</span>
-        <span style={{ "font-size": "11px", "font-family": "var(--font-mono)", color: "#e5a00d" }}>
+        <span style={{ "font-size": "11px", "font-family": "var(--font-mono)", color: "#e5a00d", "margin-left": "16px" }}>
           {shortType(props.column.type)}
         </span>
       </div>
@@ -97,7 +84,7 @@ const ColumnTooltip: Component<ColumnTooltipProps> = (props) => {
       <div style={{ "font-size": "11px", color: "#ccc", "margin-top": "2px" }}>
         <span style={{ "font-weight": "600" }}>Comment:</span> {props.column.comment || "Not set"}
       </div>
-    </div>
+    </>
   );
 };
 
@@ -108,16 +95,20 @@ interface TableNodeProps {
   onSelect: (tableId: string) => void;
 }
 
+const TOOLTIP_OFFSET = 8;
+
 const TableNode: Component<TableNodeProps> = (props) => {
   const [hoveredCol, setHoveredCol] = createSignal<string | null>(null);
-  const [tooltipRect, setTooltipRect] = createSignal({ top: 0, right: 0, height: 0 });
+  const [referenceEl, setReferenceEl] = createSignal<HTMLElement | null>(null);
+  const [floatingEl, setFloatingEl] = createSignal<HTMLElement | null>(null);
 
-  function handlePointerEnter(columnId: string, e: PointerEvent) {
-    const el = e.currentTarget as HTMLElement;
-    const rect = el.getBoundingClientRect();
-    setTooltipRect({ top: rect.top, right: rect.right, height: rect.height });
-    setHoveredCol(columnId);
-  }
+  const position = useFloating(referenceEl, floatingEl, {
+    placement: "right",
+    middleware: [offset(TOOLTIP_OFFSET), flip(), shift({ padding: TOOLTIP_OFFSET })],
+    strategy: "fixed",
+  });
+
+  const hoveredColumn = () => props.table.columns.find((c) => c.id === hoveredCol());
 
   return (
     <div
@@ -161,6 +152,7 @@ const TableNode: Component<TableNodeProps> = (props) => {
         <For each={props.table.columns}>
           {(column: Column, index) => (
             <div
+              ref={(el) => { if (hoveredCol() === column.id) setReferenceEl(el); }}
               style={{
                 position: "relative",
                 padding: "8px 14px",
@@ -171,8 +163,8 @@ const TableNode: Component<TableNodeProps> = (props) => {
                 cursor: "default",
                 "border-bottom": index() < props.table.columns.length - 1 ? "1px solid var(--color-border)" : "none",
               }}
-              onPointerEnter={(e) => handlePointerEnter(column.id, e)}
-              onPointerLeave={() => setHoveredCol(null)}
+              onPointerEnter={(e) => { setReferenceEl(e.currentTarget as HTMLElement); setHoveredCol(column.id); }}
+              onPointerLeave={() => { setHoveredCol(null); setReferenceEl(null); }}
             >
               <span style={{ display: "flex", "align-items": "center", gap: "8px" }}>
                 <span style={{ width: "8px", height: "8px", "border-radius": "50%", background: "var(--color-primary)", "flex-shrink": "0" }} />
@@ -190,15 +182,29 @@ const TableNode: Component<TableNodeProps> = (props) => {
         </For>
       </div>
 
-      <Show when={hoveredCol()}>
-        {(colId) => {
-          const col = () => props.table.columns.find((c) => c.id === colId());
-          return (
-            <Show when={col()}>
-              {(c) => <ColumnTooltip column={c()} rect={tooltipRect()} />}
-            </Show>
-          );
-        }}
+      <Show when={hoveredColumn()}>
+        {(col) => (
+          <Portal>
+            <div
+              ref={setFloatingEl}
+              style={{
+                position: "fixed",
+                left: `${position.x ?? 0}px`,
+                top: `${position.y ?? 0}px`,
+                background: "#3a3a3a",
+                border: "1px solid #555",
+                "border-radius": "var(--radius-md)",
+                padding: "10px 14px",
+                "min-width": "180px",
+                "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.4)",
+                "z-index": "9999",
+                "pointer-events": "none",
+              }}
+            >
+              <ColumnTooltipContent column={col()} />
+            </div>
+          </Portal>
+        )}
       </Show>
     </div>
   );
