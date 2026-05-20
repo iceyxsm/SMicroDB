@@ -5,12 +5,19 @@ const ZOOM_MIN = 0.1;
 const ZOOM_MAX = 5;
 const ZOOM_IN_FACTOR = 1.1;
 const ZOOM_OUT_FACTOR = 0.9;
+const GRID_SIZE = 20;
 
-const Canvas: Component = () => {
+interface CanvasProps {
+  showGrid?: boolean;
+}
+
+const Canvas: Component<CanvasProps> = (props) => {
   const [viewport, setViewport] = createSignal<Viewport>({
     offset: { x: 0, y: 0 },
     zoom: 1,
   });
+  const [isPanning, setIsPanning] = createSignal(false);
+  const [panStart, setPanStart] = createSignal({ x: 0, y: 0 });
 
   const handleWheel = (e: WheelEvent) => {
     e.preventDefault();
@@ -28,17 +35,49 @@ const Canvas: Component = () => {
     }
   };
 
+  const handlePointerDown = (e: PointerEvent) => {
+    setIsPanning(true);
+    setPanStart({ x: e.clientX - viewport().offset.x, y: e.clientY - viewport().offset.y });
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: PointerEvent) => {
+    if (!isPanning()) return;
+    setViewport((v) => ({
+      ...v,
+      offset: { x: e.clientX - panStart().x, y: e.clientY - panStart().y },
+    }));
+  };
+
+  const handlePointerUp = () => {
+    setIsPanning(false);
+  };
+
+  const gridStyle = () => {
+    if (props.showGrid === false) return {};
+    const v = viewport();
+    return {
+      "background-image": `radial-gradient(circle, var(--color-dots) 1px, transparent 1px)`,
+      "background-size": `${GRID_SIZE * v.zoom}px ${GRID_SIZE * v.zoom}px`,
+      "background-position": `${v.offset.x}px ${v.offset.y}px`,
+    };
+  };
+
   return (
     <div
       class="canvas"
       onWheel={handleWheel}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
       style={{
         position: "relative",
         width: "100%",
         height: "100%",
         overflow: "hidden",
         background: "var(--color-bg)",
-        cursor: "grab",
+        cursor: isPanning() ? "grabbing" : "grab",
+        ...gridStyle(),
       }}
     >
       <div
@@ -51,6 +90,7 @@ const Canvas: Component = () => {
           left: "0",
           width: "100%",
           height: "100%",
+          "pointer-events": "none",
         }}
       />
     </div>
