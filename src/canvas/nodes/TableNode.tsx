@@ -1,4 +1,5 @@
 import { type Component, For } from "solid-js";
+import { Key } from "lucide-solid";
 import type { Column, Table } from "@core/types";
 import type { Position } from "@core/types";
 
@@ -53,12 +54,16 @@ const TableNode: Component<TableNodeProps> = (props) => {
                 "align-items": "center",
               }}
             >
-              <span>
-                {column.primaryKey && "PK "}
+              <span style={{ display: "flex", "align-items": "center", gap: "4px" }}>
+                <span style={{ width: "6px", height: "6px", "border-radius": "50%", background: "var(--color-primary)", "flex-shrink": "0" }} />
                 {column.name}
               </span>
-              <span style={{ color: "var(--color-text-muted)", "font-family": "var(--font-mono)" }}>
-                {column.type}
+              <span style={{ display: "flex", "align-items": "center", gap: "4px" }}>
+                {column.primaryKey && <Key size={12} color="var(--color-text-muted)" />}
+                {column.nullable && <span style={{ color: "var(--color-warning)", "font-weight": "700", "font-size": "12px" }}>?</span>}
+                <span style={{ color: "#e5a00d", "font-family": "var(--font-mono)" }}>
+                  {column.type.toUpperCase()}
+                </span>
               </span>
             </div>
           )}

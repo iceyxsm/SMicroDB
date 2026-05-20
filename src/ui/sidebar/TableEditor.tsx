@@ -113,9 +113,9 @@ const TableEditor: Component<TableEditorProps> = (props) => {
       <div style={{ display: "flex", gap: "8px", "margin-top": "8px" }}>
         <button
           onClick={addColumn}
-          style={{ display: "flex", "align-items": "center", gap: "4px", padding: "4px 8px", border: "1px solid var(--color-border)", background: "none", color: "var(--color-primary)", cursor: "pointer", "border-radius": "var(--radius-sm)", "font-size": "10px" }}
+          style={{ display: "flex", "align-items": "center", "justify-content": "center", gap: "6px", padding: "8px 16px", border: "none", background: "var(--color-primary)", color: "#fff", cursor: "pointer", "border-radius": "var(--radius-md)", "font-size": "12px", "font-weight": "500", flex: "1" }}
         >
-          <Plus size={10} />
+          <Plus size={12} />
           Add field
         </button>
         <button
