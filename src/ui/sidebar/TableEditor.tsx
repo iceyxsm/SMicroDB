@@ -1,8 +1,8 @@
 import { type Component, createSignal, For, Show } from "solid-js";
-import { GripVertical, Key, MoreHorizontal, Plus, Trash2, ChevronDown } from "lucide-solid";
+import { GripVertical, Key, MoreHorizontal, Plus, Trash2, ChevronDown, ChevronRight } from "lucide-solid";
 import { schemaStore } from "@engine/schema-store";
 import { generateId } from "@utils/id";
-import type { Column, Table } from "@core/types";
+import type { Column, Index, Table } from "@core/types";
 
 const TYPES = ["integer", "bigint", "smallint", "serial", "varchar", "text", "boolean", "date", "timestamp", "uuid", "json", "jsonb", "numeric", "real", "bytea"];
 
@@ -12,9 +12,18 @@ interface TableEditorProps {
 
 const TableEditor: Component<TableEditorProps> = (props) => {
   const [columnOptions, setColumnOptions] = createSignal<string | null>(null);
+  const [commentOpen, setCommentOpen] = createSignal(false);
 
   function updateName(name: string) {
     schemaStore.updateTable(props.table.id, { name });
+  }
+
+  function updateComment(comment: string) {
+    schemaStore.updateTable(props.table.id, { comment });
+  }
+
+  function updateColor(color: string) {
+    schemaStore.updateTable(props.table.id, { color });
   }
 
   function addColumn() {
@@ -32,6 +41,18 @@ const TableEditor: Component<TableEditorProps> = (props) => {
     };
     const updated = [...props.table.columns, col];
     schemaStore.updateTable(props.table.id, { columns: updated });
+  }
+
+  function addIndex() {
+    const idx: Index = {
+      id: generateId(),
+      name: `idx_${props.table.name}_${props.table.indexes.length + 1}`,
+      columns: [],
+      unique: false,
+      type: "btree",
+    };
+    const updated = [...props.table.indexes, idx];
+    schemaStore.updateTable(props.table.id, { indexes: updated });
   }
 
   function updateColumn(colId: string, updates: Partial<Column>) {
@@ -110,19 +131,52 @@ const TableEditor: Component<TableEditorProps> = (props) => {
         )}
       </For>
 
-      <div style={{ display: "flex", gap: "8px", "margin-top": "8px" }}>
+      <div style={{ "margin-top": "8px", "margin-bottom": "8px", border: "1px solid var(--color-border)", "border-radius": "var(--radius-sm)" }}>
+        <button
+          onClick={() => setCommentOpen(!commentOpen())}
+          style={{ display: "flex", "align-items": "center", "justify-content": "space-between", width: "100%", padding: "6px 8px", border: "none", background: "none", color: "var(--color-text)", cursor: "pointer", "font-size": "12px" }}
+        >
+          <span>Comment</span>
+          {commentOpen() ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+        </button>
+        <Show when={commentOpen()}>
+          <div style={{ padding: "0 8px 8px" }}>
+            <textarea
+              value={props.table.comment}
+              placeholder="Table comment..."
+              onInput={(e) => updateComment(e.currentTarget.value)}
+              style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--color-border)", "border-radius": "var(--radius-sm)", background: "var(--color-bg)", color: "var(--color-text)", "font-size": "11px", outline: "none", resize: "vertical", "min-height": "48px", "font-family": "inherit" }}
+            />
+          </div>
+        </Show>
+      </div>
+
+      <div style={{ display: "flex", "align-items": "center", gap: "8px", "margin-top": "8px" }}>
+        <input
+          type="color"
+          value={props.table.color || "#6366f1"}
+          onInput={(e) => updateColor(e.currentTarget.value)}
+          title="Table color"
+          style={{ width: "28px", height: "28px", border: "none", "border-radius": "var(--radius-sm)", cursor: "pointer", padding: "0", background: "none" }}
+        />
+        <button
+          onClick={addIndex}
+          style={{ padding: "6px 12px", border: "1px solid var(--color-border)", background: "none", color: "var(--color-text)", cursor: "pointer", "border-radius": "var(--radius-sm)", "font-size": "11px", "white-space": "nowrap" }}
+        >
+          Add index
+        </button>
         <button
           onClick={addColumn}
-          style={{ display: "flex", "align-items": "center", "justify-content": "center", gap: "6px", padding: "8px 16px", border: "none", background: "var(--color-primary)", color: "#fff", cursor: "pointer", "border-radius": "var(--radius-md)", "font-size": "12px", "font-weight": "500", flex: "1" }}
+          style={{ padding: "6px 12px", border: "1px solid var(--color-border)", background: "none", color: "var(--color-text)", cursor: "pointer", "border-radius": "var(--radius-sm)", "font-size": "11px", "white-space": "nowrap" }}
         >
-          <Plus size={12} />
           Add field
         </button>
         <button
           onClick={deleteTable}
-          style={{ display: "flex", "align-items": "center", gap: "4px", padding: "4px 8px", border: "none", background: "none", color: "var(--color-danger)", cursor: "pointer", "font-size": "10px", "margin-left": "auto" }}
+          title="Delete table"
+          style={{ display: "flex", "align-items": "center", "justify-content": "center", width: "28px", height: "28px", padding: "0", border: "none", background: "rgba(239,68,68,0.12)", color: "var(--color-danger)", cursor: "pointer", "border-radius": "var(--radius-sm)", "margin-left": "auto" }}
         >
-          <Trash2 size={10} />
+          <Trash2 size={14} />
         </button>
       </div>
     </div>
