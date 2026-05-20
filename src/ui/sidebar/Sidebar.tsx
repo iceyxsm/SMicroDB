@@ -68,16 +68,16 @@ const Sidebar: Component = () => {
     setDragOverIndex(index);
   }
 
-  function handleDrop(index: number) {
-    const from = dragIndex();
-    if (from !== null && from !== index) {
-      schemaStore.reorderTables(from, index);
-    }
-    setDragIndex(null);
-    setDragOverIndex(null);
+  function handleDrop(e: DragEvent) {
+    e.preventDefault();
   }
 
   function handleDragEnd() {
+    const from = dragIndex();
+    const to = dragOverIndex();
+    if (from !== null && to !== null && from !== to) {
+      schemaStore.reorderTables(from, to);
+    }
     setDragIndex(null);
     setDragOverIndex(null);
   }
@@ -146,7 +146,7 @@ const Sidebar: Component = () => {
                 draggable={!searchQuery()}
                 onDragStart={() => handleDragStart(index())}
                 onDragOver={(e) => handleDragOver(e, index())}
-                onDrop={() => handleDrop(index())}
+                onDrop={(e) => handleDrop(e)}
                 onDragEnd={handleDragEnd}
               >
                 <div

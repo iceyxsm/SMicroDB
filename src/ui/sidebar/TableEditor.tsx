@@ -96,8 +96,8 @@ const TableEditor: Component<TableEditorProps> = (props) => {
             draggable={true}
             onDragStart={() => setColDragIndex(index())}
             onDragOver={(e) => { e.preventDefault(); setColDragOverIndex(index()); }}
-            onDrop={() => { const from = colDragIndex(); if (from !== null && from !== index()) reorderColumns(from, index()); setColDragIndex(null); setColDragOverIndex(null); }}
-            onDragEnd={() => { setColDragIndex(null); setColDragOverIndex(null); }}
+            onDrop={(e) => e.preventDefault()}
+            onDragEnd={() => { const from = colDragIndex(); const to = colDragOverIndex(); if (from !== null && to !== null && from !== to) reorderColumns(from, to); setColDragIndex(null); setColDragOverIndex(null); }}
             style={{ display: "flex", "align-items": "center", gap: "4px", "margin-bottom": "4px", position: "relative", opacity: colDragIndex() === index() ? "0.5" : "1", "border-top": colDragOverIndex() === index() && colDragIndex() !== index() ? "2px solid var(--color-primary)" : "2px solid transparent" }}
           >            <GripVertical size={10} color="var(--color-text-muted)" style={{ cursor: "grab", "flex-shrink": "0" }} />
             <input

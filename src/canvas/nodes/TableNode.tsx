@@ -54,13 +54,19 @@ const TableNode: Component<TableNodeProps> = (props) => {
     >
       <div
         style={{
+          height: "8px",
+          background: props.table.color || "var(--color-primary)",
+          "border-radius": "var(--radius-md) var(--radius-md) 0 0",
+        }}
+      />
+      <div
+        style={{
           padding: "8px 12px",
           "font-weight": "600",
           "font-size": "13px",
           "border-bottom": "1px solid var(--color-border)",
-          background: props.table.color || "var(--color-primary)",
-          color: "#fff",
-          "border-radius": "var(--radius-md) var(--radius-md) 0 0",
+          background: "var(--color-surface)",
+          color: "var(--color-text)",
         }}
       >
         {props.table.name}
