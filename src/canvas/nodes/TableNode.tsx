@@ -1,4 +1,4 @@
-import { type Component, For } from "solid-js";
+import { type Component, createSignal, For, Show } from "solid-js";
 import { Key } from "lucide-solid";
 import type { Column, Table } from "@core/types";
 import type { Position } from "@core/types";
@@ -27,6 +27,80 @@ function shortType(type: string): string {
   return TYPE_SHORT[type.toLowerCase()] || type.toUpperCase().slice(0, MAX_TYPE_ABBREV_LENGTH);
 }
 
+interface BadgeProps {
+  label: string;
+  color: string;
+}
+
+const Badge: Component<BadgeProps> = (props) => (
+  <span
+    style={{
+      padding: "2px 6px",
+      "border-radius": "4px",
+      "font-size": "10px",
+      "font-weight": "500",
+      background: props.color,
+      color: "#fff",
+    }}
+  >
+    {props.label}
+  </span>
+);
+
+interface ColumnTooltipProps {
+  column: Column;
+}
+
+const ColumnTooltip: Component<ColumnTooltipProps> = (props) => {
+  const badges = () => {
+    const items: { label: string; color: string }[] = [];
+    if (props.column.primaryKey) items.push({ label: "Primary", color: "#6366f1" });
+    if (!props.column.nullable) items.push({ label: "Not null", color: "#22c55e" });
+    if (props.column.autoIncrement) items.push({ label: "Autoincrement", color: "#8b5cf6" });
+    if (props.column.unique && !props.column.primaryKey) items.push({ label: "Unique", color: "#3b82f6" });
+    return items;
+  };
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: "100%",
+        top: "50%",
+        transform: "translateY(-50%)",
+        "margin-left": "8px",
+        background: "#3a3a3a",
+        border: "1px solid #555",
+        "border-radius": "var(--radius-md)",
+        padding: "10px 14px",
+        "min-width": "180px",
+        "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.4)",
+        "z-index": "100",
+        "pointer-events": "none",
+      }}
+    >
+      <div style={{ display: "flex", "justify-content": "space-between", "align-items": "center", "margin-bottom": "6px" }}>
+        <span style={{ "font-size": "13px", "font-weight": "600", color: "#e0e0e0" }}>{props.column.name}</span>
+        <span style={{ "font-size": "11px", "font-family": "var(--font-mono)", color: "#e5a00d" }}>
+          {shortType(props.column.type)}
+        </span>
+      </div>
+      <div style={{ height: "1px", background: "#555", "margin-bottom": "8px" }} />
+      <Show when={badges().length > 0}>
+        <div style={{ display: "flex", gap: "4px", "flex-wrap": "wrap", "margin-bottom": "8px" }}>
+          <For each={badges()}>{(b) => <Badge label={b.label} color={b.color} />}</For>
+        </div>
+      </Show>
+      <div style={{ "font-size": "11px", color: "#ccc" }}>
+        <span style={{ "font-weight": "600" }}>Default:</span> {props.column.defaultValue || "Not set"}
+      </div>
+      <div style={{ "font-size": "11px", color: "#ccc", "margin-top": "2px" }}>
+        <span style={{ "font-weight": "600" }}>Comment:</span> {props.column.comment || "Not set"}
+      </div>
+    </div>
+  );
+};
+
 interface TableNodeProps {
   table: Table;
   position: Position;
@@ -35,6 +109,8 @@ interface TableNodeProps {
 }
 
 const TableNode: Component<TableNodeProps> = (props) => {
+  const [hoveredCol, setHoveredCol] = createSignal<string | null>(null);
+
   return (
     <div
       class="table-node"
@@ -49,7 +125,7 @@ const TableNode: Component<TableNodeProps> = (props) => {
         "border-radius": "var(--radius-md)",
         "box-shadow": props.selected ? "0 0 8px rgba(99, 102, 241, 0.2)" : "0 2px 8px rgba(0, 0, 0, 0.2)",
         "user-select": "none",
-        overflow: "hidden",
+        overflow: "visible",
       }}
       onClick={() => props.onSelect(props.table.id)}
     >
@@ -73,17 +149,21 @@ const TableNode: Component<TableNodeProps> = (props) => {
         {props.table.name}
       </div>
 
-      <div style={{ padding: "6px 0", background: "var(--color-surface)" }}>
+      <div style={{ padding: "6px 0", background: "var(--color-surface)", "border-radius": "0 0 var(--radius-md) var(--radius-md)" }}>
         <For each={props.table.columns}>
           {(column: Column) => (
             <div
               style={{
+                position: "relative",
                 padding: "6px 14px",
                 "font-size": "14px",
                 display: "flex",
                 "justify-content": "space-between",
                 "align-items": "center",
+                cursor: "default",
               }}
+              onMouseEnter={() => setHoveredCol(column.id)}
+              onMouseLeave={() => setHoveredCol(null)}
             >
               <span style={{ display: "flex", "align-items": "center", gap: "8px" }}>
                 <span style={{ width: "8px", height: "8px", "border-radius": "50%", background: "var(--color-primary)", "flex-shrink": "0" }} />
@@ -96,6 +176,9 @@ const TableNode: Component<TableNodeProps> = (props) => {
                   {shortType(column.type)}
                 </span>
               </span>
+              <Show when={hoveredCol() === column.id}>
+                <ColumnTooltip column={column} />
+              </Show>
             </div>
           )}
         </For>
