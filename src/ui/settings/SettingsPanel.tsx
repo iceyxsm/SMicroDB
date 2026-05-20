@@ -1,6 +1,7 @@
 import { type Component, Show } from "solid-js";
 import { Minus, Plus, X } from "lucide-solid";
 import { useUIScale } from "@ui/settings/ui-scale";
+import { useMaxOpenTables } from "@ui/settings/max-open-tables";
 
 interface SettingsPanelProps {
   open: boolean;
@@ -9,6 +10,7 @@ interface SettingsPanelProps {
 
 const SettingsPanel: Component<SettingsPanelProps> = (props) => {
   const { uiScale, set, increase, decrease, reset, SCALE_MIN, SCALE_MAX } = useUIScale();
+  const { maxOpenTables, set: setMaxOpen, increase: incMaxOpen, decrease: decMaxOpen, MIN_VALUE, MAX_VALUE } = useMaxOpenTables();
 
   function handleSlider(e: Event) {
     const value = parseInt((e.target as HTMLInputElement).value, 10);
@@ -97,6 +99,43 @@ const SettingsPanel: Component<SettingsPanelProps> = (props) => {
           >
             Reset to 100%
           </button>
+
+          <div style={{ "margin-top": "20px", "border-top": "1px solid var(--color-border)", "padding-top": "16px" }}>
+            <div style={{ "margin-bottom": "8px", "font-size": "12px", "font-weight": "500" }}>
+              Max Open Tables
+            </div>
+            <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
+              <button
+                onClick={decMaxOpen}
+                style={{ display: "flex", border: "none", background: "none", color: "var(--color-text)", cursor: "pointer" }}
+              >
+                <Minus size={14} />
+              </button>
+
+              <input
+                type="range"
+                min={MIN_VALUE}
+                max={MAX_VALUE}
+                value={maxOpenTables()}
+                onInput={(e) => setMaxOpen(parseInt((e.target as HTMLInputElement).value, 10))}
+                style={{ flex: "1", cursor: "pointer" }}
+              />
+
+              <button
+                onClick={incMaxOpen}
+                style={{ display: "flex", border: "none", background: "none", color: "var(--color-text)", cursor: "pointer" }}
+              >
+                <Plus size={14} />
+              </button>
+
+              <span style={{ "font-size": "11px", color: "var(--color-text-muted)", "min-width": "20px", "text-align": "center" }}>
+                {maxOpenTables()}
+              </span>
+            </div>
+            <p style={{ "font-size": "10px", color: "var(--color-text-muted)", "margin-top": "4px" }}>
+              How many tables can be expanded at once in the sidebar.
+            </p>
+          </div>
         </div>
       </div>
     </Show>

@@ -4,6 +4,7 @@ import { schemaStore } from "@engine/schema-store";
 import { diagramStore } from "@engine/diagram-store";
 import { generateId } from "@utils/id";
 import { validateSchema } from "@core/validation";
+import { useMaxOpenTables } from "@ui/settings/max-open-tables";
 import type { Table } from "@core/types";
 import TabBar from "@ui/sidebar/TabBar";
 import TableEditor from "@ui/sidebar/TableEditor";
@@ -309,6 +310,7 @@ const Sidebar: Component = () => {
   const [dragIndex, setDragIndex] = createSignal<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = createSignal<number | null>(null);
   const [dbmlOpen, setDbmlOpen] = createSignal(false);
+  const { maxOpenTables } = useMaxOpenTables();
 
   function addTable() {
     const table = createDefaultTable();
@@ -319,8 +321,19 @@ const Sidebar: Component = () => {
 
   function toggleExpand(tableId: string) {
     const next = new Set(expandedTables());
-    if (next.has(tableId)) next.delete(tableId);
-    else next.add(tableId);
+    if (next.has(tableId)) {
+      next.delete(tableId);
+    } else {
+      next.add(tableId);
+      while (next.size > maxOpenTables()) {
+        const first = next.values().next().value;
+        if (first && first !== tableId) {
+          next.delete(first);
+        } else {
+          break;
+        }
+      }
+    }
     setExpandedTables(next);
   }
 
