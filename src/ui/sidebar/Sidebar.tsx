@@ -6,6 +6,7 @@ import { generateId } from "@utils/id";
 import { validateSchema } from "@core/validation";
 import type { Table } from "@core/types";
 import TabBar from "@ui/sidebar/TabBar";
+import TableEditor from "@ui/sidebar/TableEditor";
 
 type SidebarTab = "tables" | "relationships" | "areas" | "notes" | "types";
 
@@ -41,6 +42,8 @@ const Sidebar: Component = () => {
   const [searchQuery, setSearchQuery] = createSignal("");
   const [expandedTables, setExpandedTables] = createSignal<Set<string>>(new Set());
   const [issuesOpen, setIssuesOpen] = createSignal(false);
+  const [dragIndex, setDragIndex] = createSignal<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = createSignal<number | null>(null);
 
   function addTable() {
     const table = createDefaultTable();
@@ -54,6 +57,29 @@ const Sidebar: Component = () => {
     if (next.has(tableId)) next.delete(tableId);
     else next.add(tableId);
     setExpandedTables(next);
+  }
+
+  function handleDragStart(index: number) {
+    setDragIndex(index);
+  }
+
+  function handleDragOver(e: DragEvent, index: number) {
+    e.preventDefault();
+    setDragOverIndex(index);
+  }
+
+  function handleDrop(index: number) {
+    const from = dragIndex();
+    if (from !== null && from !== index) {
+      schemaStore.reorderTables(from, index);
+    }
+    setDragIndex(null);
+    setDragOverIndex(null);
+  }
+
+  function handleDragEnd() {
+    setDragIndex(null);
+    setDragOverIndex(null);
   }
 
   const filteredTables = () => {
@@ -78,7 +104,7 @@ const Sidebar: Component = () => {
 
       <Show when={activeTab() === "tables"}>
         <div style={{ padding: "8px", "flex-shrink": "0" }}>
-          <div style={{ display: "flex", gap: "6px", "align-items": "center", "margin-bottom": "8px" }}>
+          <div style={{ display: "flex", gap: "6px", "align-items": "center" }}>
             <div style={{ flex: "1", display: "flex", "align-items": "center", gap: "6px", padding: "5px 8px", border: "1px solid var(--color-border)", "border-radius": "var(--radius-sm)", background: "var(--color-bg)" }}>
               <Search size={12} color="var(--color-text-muted)" />
               <input
@@ -89,34 +115,40 @@ const Sidebar: Component = () => {
                 style={{ border: "none", background: "none", outline: "none", color: "var(--color-text)", "font-size": "11px", width: "100%" }}
               />
             </div>
+            <button
+              onClick={addTable}
+              style={{
+                display: "flex",
+                "align-items": "center",
+                gap: "4px",
+                padding: "5px 10px",
+                border: "none",
+                background: "var(--color-primary)",
+                color: "#fff",
+                cursor: "pointer",
+                "border-radius": "var(--radius-sm)",
+                "font-size": "11px",
+                "font-weight": "500",
+                "white-space": "nowrap",
+              }}
+            >
+              <Plus size={12} />
+              Add table
+            </button>
           </div>
-          <button
-            onClick={addTable}
-            style={{
-              display: "flex",
-              "align-items": "center",
-              "justify-content": "center",
-              gap: "4px",
-              width: "100%",
-              padding: "6px",
-              border: "none",
-              background: "var(--color-primary)",
-              color: "#fff",
-              cursor: "pointer",
-              "border-radius": "var(--radius-sm)",
-              "font-size": "11px",
-              "font-weight": "500",
-            }}
-          >
-            <Plus size={12} />
-            Add table
-          </button>
         </div>
 
         <div style={{ flex: "1", overflow: "auto", padding: "0 8px" }}>
           <For each={filteredTables()}>
-            {(table) => (
-              <div style={{ "margin-bottom": "2px" }}>
+            {(table, index) => (
+              <div
+                style={{ "margin-bottom": "2px" }}
+                draggable={!searchQuery()}
+                onDragStart={() => handleDragStart(index())}
+                onDragOver={(e) => handleDragOver(e, index())}
+                onDrop={() => handleDrop(index())}
+                onDragEnd={handleDragEnd}
+              >
                 <div
                   onClick={() => diagramStore.select(table.id)}
                   style={{
@@ -128,6 +160,8 @@ const Sidebar: Component = () => {
                     "border-radius": "var(--radius-sm)",
                     background: diagramStore.isSelected(table.id) ? "var(--color-border)" : "transparent",
                     "border-left": `3px solid ${table.color || DEFAULT_TABLE_COLOR}`,
+                    opacity: dragIndex() === index() ? "0.5" : "1",
+                    "border-top": dragOverIndex() === index() && dragIndex() !== index() ? "2px solid var(--color-primary)" : "2px solid transparent",
                   }}
                 >
                   <GripVertical size={12} color="var(--color-text-muted)" style={{ cursor: "grab", "flex-shrink": "0" }} />
@@ -143,16 +177,7 @@ const Sidebar: Component = () => {
                 </div>
 
                 <Show when={expandedTables().has(table.id)}>
-                  <div style={{ "padding-left": "24px", "margin-bottom": "4px" }}>
-                    <For each={table.columns}>
-                      {(col) => (
-                        <div style={{ display: "flex", "justify-content": "space-between", padding: "2px 4px", "font-size": "11px", color: "var(--color-text-muted)" }}>
-                          <span>{col.primaryKey ? "PK " : ""}{col.name}</span>
-                          <span style={{ "font-family": "var(--font-mono)", "font-size": "10px" }}>{col.type}</span>
-                        </div>
-                      )}
-                    </For>
-                  </div>
+                  <TableEditor table={table} />
                 </Show>
               </div>
             )}

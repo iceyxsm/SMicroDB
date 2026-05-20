@@ -93,4 +93,14 @@ export const schemaStore = {
     setSchema("enums", (enums) => enums.filter((e) => e.id !== enumId));
     setSchema("updatedAt", Date.now());
   },
+
+  reorderTables(fromIndex: number, toIndex: number) {
+    setSchema("tables", (tables) => {
+      const updated = [...tables];
+      const [moved] = updated.splice(fromIndex, 1);
+      updated.splice(toIndex, 0, moved);
+      return updated;
+    });
+    setSchema("updatedAt", Date.now());
+  },
 } as const;
