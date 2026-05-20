@@ -49,6 +49,7 @@ const Badge: Component<BadgeProps> = (props) => (
 
 interface ColumnTooltipProps {
   column: Column;
+  rect: { top: number; right: number; height: number };
 }
 
 const ColumnTooltip: Component<ColumnTooltipProps> = (props) => {
@@ -64,18 +65,17 @@ const ColumnTooltip: Component<ColumnTooltipProps> = (props) => {
   return (
     <div
       style={{
-        position: "absolute",
-        left: "100%",
-        top: "50%",
+        position: "fixed",
+        left: `${props.rect.right + 8}px`,
+        top: `${props.rect.top + props.rect.height / 2}px`,
         transform: "translateY(-50%)",
-        "margin-left": "8px",
         background: "#3a3a3a",
         border: "1px solid #555",
         "border-radius": "var(--radius-md)",
         padding: "10px 14px",
         "min-width": "180px",
         "box-shadow": "0 4px 12px rgba(0, 0, 0, 0.4)",
-        "z-index": "100",
+        "z-index": "9999",
         "pointer-events": "none",
       }}
     >
@@ -110,6 +110,14 @@ interface TableNodeProps {
 
 const TableNode: Component<TableNodeProps> = (props) => {
   const [hoveredCol, setHoveredCol] = createSignal<string | null>(null);
+  const [tooltipRect, setTooltipRect] = createSignal({ top: 0, right: 0, height: 0 });
+
+  function handlePointerEnter(columnId: string, e: PointerEvent) {
+    const el = e.currentTarget as HTMLElement;
+    const rect = el.getBoundingClientRect();
+    setTooltipRect({ top: rect.top, right: rect.right, height: rect.height });
+    setHoveredCol(columnId);
+  }
 
   return (
     <div
@@ -149,21 +157,21 @@ const TableNode: Component<TableNodeProps> = (props) => {
         {props.table.name}
       </div>
 
-      <div style={{ padding: "6px 0", background: "var(--color-surface)", "border-radius": "0 0 var(--radius-md) var(--radius-md)" }}>
+      <div style={{ padding: "0", background: "var(--color-surface)", "border-radius": "0 0 var(--radius-md) var(--radius-md)" }}>
         <For each={props.table.columns}>
-          {(column: Column) => (
+          {(column: Column, index) => (
             <div
               style={{
                 position: "relative",
-                padding: "6px 14px",
+                padding: "8px 14px",
                 "font-size": "14px",
                 display: "flex",
                 "justify-content": "space-between",
                 "align-items": "center",
                 cursor: "default",
-                "border-bottom": "1px solid var(--color-border)",
+                "border-bottom": index() < props.table.columns.length - 1 ? "1px solid var(--color-border)" : "none",
               }}
-              onPointerEnter={() => setHoveredCol(column.id)}
+              onPointerEnter={(e) => handlePointerEnter(column.id, e)}
               onPointerLeave={() => setHoveredCol(null)}
             >
               <span style={{ display: "flex", "align-items": "center", gap: "8px" }}>
@@ -177,13 +185,21 @@ const TableNode: Component<TableNodeProps> = (props) => {
                   {shortType(column.type)}
                 </span>
               </span>
-              <Show when={hoveredCol() === column.id}>
-                <ColumnTooltip column={column} />
-              </Show>
             </div>
           )}
         </For>
       </div>
+
+      <Show when={hoveredCol()}>
+        {(colId) => {
+          const col = () => props.table.columns.find((c) => c.id === colId());
+          return (
+            <Show when={col()}>
+              {(c) => <ColumnTooltip column={c()} rect={tooltipRect()} />}
+            </Show>
+          );
+        }}
+      </Show>
     </div>
   );
 };
