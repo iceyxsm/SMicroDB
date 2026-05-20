@@ -1,5 +1,5 @@
 import { type Component, createSignal, For, Show } from "solid-js";
-import { Search, Plus, ChevronDown, ChevronRight, GripVertical, AlertTriangle } from "lucide-solid";
+import { Search, Plus, ChevronDown, ChevronRight, GripVertical, AlertTriangle, Code2 } from "lucide-solid";
 import { schemaStore } from "@engine/schema-store";
 import { diagramStore } from "@engine/diagram-store";
 import { generateId } from "@utils/id";
@@ -44,6 +44,7 @@ const Sidebar: Component = () => {
   const [issuesOpen, setIssuesOpen] = createSignal(false);
   const [dragIndex, setDragIndex] = createSignal<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = createSignal<number | null>(null);
+  const [dbmlTable, setDbmlTable] = createSignal<string | null>(null);
 
   function addTable() {
     const table = createDefaultTable();
@@ -87,6 +88,22 @@ const Sidebar: Component = () => {
     if (!q) return schemaStore.state.tables;
     return schemaStore.state.tables.filter((t) => t.name.toLowerCase().includes(q));
   };
+
+  function generateDbml(table: Table): string {
+    const lines: string[] = [`Table ${table.name} {`];
+    for (const col of table.columns) {
+      const attrs: string[] = [];
+      if (col.primaryKey) attrs.push("pk");
+      if (col.unique) attrs.push("unique");
+      if (col.autoIncrement) attrs.push("increment");
+      if (!col.nullable) attrs.push("not null");
+      if (col.defaultValue) attrs.push(`default: '${col.defaultValue}'`);
+      const attrStr = attrs.length > 0 ? ` [${attrs.join(", ")}]` : "";
+      lines.push(`  ${col.name} ${col.type}${attrStr}`);
+    }
+    lines.push("}");
+    return lines.join("\n");
+  }
 
   const issues = () => validateSchema(schemaStore.state);
 
@@ -174,10 +191,25 @@ const Sidebar: Component = () => {
                   >
                     {expandedTables().has(table.id) ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
                   </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setDbmlTable(dbmlTable() === table.id ? null : table.id); }}
+                    title="DBML view"
+                    style={{ display: "flex", "align-items": "center", "justify-content": "center", width: "22px", height: "22px", border: "none", background: dbmlTable() === table.id ? "var(--color-border)" : "none", color: "var(--color-primary)", cursor: "pointer", padding: "2px", "border-radius": "var(--radius-sm)" }}
+                  >
+                    <Code2 size={14} />
+                  </button>
                 </div>
 
                 <Show when={expandedTables().has(table.id)}>
                   <TableEditor table={table} />
+                </Show>
+
+                <Show when={dbmlTable() === table.id}>
+                  <div style={{ padding: "8px", margin: "4px 0", background: "var(--color-bg)", border: "1px solid var(--color-border)", "border-radius": "var(--radius-sm)" }}>
+                    <pre style={{ "font-family": "var(--font-mono)", "font-size": "10px", color: "var(--color-text)", "white-space": "pre-wrap", "word-break": "break-all", margin: "0" }}>
+                      {generateDbml(table)}
+                    </pre>
+                  </div>
                 </Show>
               </div>
             )}

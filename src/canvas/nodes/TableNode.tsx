@@ -45,9 +45,9 @@ const TableNode: Component<TableNodeProps> = (props) => {
         top: `${props.position.y}px`,
         "min-width": "200px",
         background: "var(--color-surface)",
-        border: "1px solid var(--color-border)",
+        border: props.selected ? "1.5px solid rgba(99, 102, 241, 0.7)" : "1.5px solid rgba(255, 255, 255, 0.12)",
         "border-radius": "var(--radius-md)",
-        "box-shadow": "none",
+        "box-shadow": props.selected ? "0 0 8px rgba(99, 102, 241, 0.2)" : "0 2px 8px rgba(0, 0, 0, 0.2)",
         "user-select": "none",
       }}
       onClick={() => props.onSelect(props.table.id)}
