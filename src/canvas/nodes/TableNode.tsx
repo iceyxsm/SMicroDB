@@ -163,8 +163,8 @@ const TableNode: Component<TableNodeProps> = (props) => {
                 cursor: "default",
                 "border-bottom": "1px solid var(--color-border)",
               }}
-              onMouseEnter={() => setHoveredCol(column.id)}
-              onMouseLeave={() => setHoveredCol(null)}
+              onPointerEnter={() => setHoveredCol(column.id)}
+              onPointerLeave={() => setHoveredCol(null)}
             >
               <span style={{ display: "flex", "align-items": "center", gap: "8px" }}>
                 <span style={{ width: "8px", height: "8px", "border-radius": "50%", background: "var(--color-primary)", "flex-shrink": "0" }} />
