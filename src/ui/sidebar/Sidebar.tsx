@@ -190,7 +190,6 @@ interface TableTabContentProps {
   addTable: () => void;
   filteredTables: () => Table[];
   expandedTables: () => Set<string>;
-  hiddenTables: () => Set<string>;
   dragIndex: () => number | null;
   dragOverIndex: () => number | null;
   setDragIndex: (v: number | null) => void;
@@ -271,7 +270,7 @@ const TableTabContent: Component<TableTabContentProps> = (props) => {
               table={table}
               index={index()}
               expanded={props.expandedTables().has(table.id)}
-              hidden={props.hiddenTables().has(table.id)}
+              hidden={diagramStore.isHidden(table.id)}
               selected={diagramStore.isSelected(table.id)}
               dragging={props.dragIndex() === index()}
               dragOver={props.dragOverIndex() === index() && props.dragIndex() !== index()}
@@ -304,7 +303,6 @@ const Sidebar: Component = () => {
   const [dragIndex, setDragIndex] = createSignal<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = createSignal<number | null>(null);
   const [dbmlOpen, setDbmlOpen] = createSignal(false);
-  const [hiddenTables, setHiddenTables] = createSignal<Set<string>>(new Set());
 
   function addTable() {
     const table = createDefaultTable();
@@ -321,10 +319,7 @@ const Sidebar: Component = () => {
   }
 
   function toggleVisibility(tableId: string) {
-    const next = new Set(hiddenTables());
-    if (next.has(tableId)) next.delete(tableId);
-    else next.add(tableId);
-    setHiddenTables(next);
+    diagramStore.toggleHidden(tableId);
   }
 
   function handleDragEnd() {
@@ -365,7 +360,6 @@ const Sidebar: Component = () => {
           addTable={addTable}
           filteredTables={filteredTables}
           expandedTables={expandedTables}
-          hiddenTables={hiddenTables}
           dragIndex={dragIndex}
           dragOverIndex={dragOverIndex}
           setDragIndex={setDragIndex}

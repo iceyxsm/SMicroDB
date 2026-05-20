@@ -72,7 +72,7 @@ const TableNode: Component<TableNodeProps> = (props) => {
         {props.table.name}
       </div>
 
-      <div style={{ padding: "6px 0" }}>
+      <div style={{ padding: "6px 0", background: "var(--color-bg)" }}>
         <For each={props.table.columns}>
           {(column: Column) => (
             <div

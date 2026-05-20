@@ -4,11 +4,13 @@ import type { TableNode, Position } from "@core/types";
 interface DiagramState {
   nodes: TableNode[];
   selectedIds: string[];
+  hiddenIds: string[];
 }
 
 const [diagram, setDiagram] = createStore<DiagramState>({
   nodes: [],
   selectedIds: [],
+  hiddenIds: [],
 });
 
 export const diagramStore = {
@@ -54,6 +56,18 @@ export const diagramStore = {
   },
 
   clear() {
-    setDiagram({ nodes: [], selectedIds: [] });
+    setDiagram({ nodes: [], selectedIds: [], hiddenIds: [] });
+  },
+
+  toggleHidden(tableId: string) {
+    if (diagram.hiddenIds.includes(tableId)) {
+      setDiagram("hiddenIds", (ids) => ids.filter((id) => id !== tableId));
+    } else {
+      setDiagram("hiddenIds", (ids) => [...ids, tableId]);
+    }
+  },
+
+  isHidden(tableId: string): boolean {
+    return diagram.hiddenIds.includes(tableId);
   },
 } as const;

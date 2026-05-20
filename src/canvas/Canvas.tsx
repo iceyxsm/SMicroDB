@@ -206,7 +206,7 @@ const Canvas: Component<CanvasProps> = (props) => {
           left: "0",
         }}
       >
-        <For each={diagramStore.state.nodes}>
+        <For each={diagramStore.state.nodes.filter((n) => !diagramStore.isHidden(n.tableId))}>
           {(node) => {
             const table = () => schemaStore.state.tables.find((t) => t.id === node.tableId);
             return (
