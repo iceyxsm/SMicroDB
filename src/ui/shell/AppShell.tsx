@@ -5,12 +5,19 @@ import { useTheme } from "@ui/theme";
 import Toolbar from "@ui/toolbar/Toolbar";
 import { commandHistory } from "@core/commands";
 import { schemaStore } from "@engine/schema-store";
+import { diagramStore } from "@engine/diagram-store";
 
+import ZoomControl from "@ui/toolbar/ZoomControl";
+import SettingsPanel from "@ui/settings/SettingsPanel";
+import Sidebar from "@ui/sidebar/Sidebar";
+import RadialMenu, { getCanvasMenuItems } from "@ui/context-menu/RadialMenu";
 import SaveStatus from "@ui/shell/SaveStatus";
 
 const AppShell: Component = () => {
   const { theme, toggle } = useTheme();
   const [showGrid, setShowGrid] = createSignal(true);
+  const [settingsOpen, setSettingsOpen] = createSignal(false);
+  const [radialMenu, setRadialMenu] = createSignal<{ x: number; y: number } | null>(null);
 
   function handleNew() {
     schemaStore.reset();
@@ -92,7 +99,8 @@ const AppShell: Component = () => {
           "border-bottom": "1px solid var(--color-border)",
         }}
       >
-        <div style={{ display: "flex", "align-items": "center", gap: "12px" }}>
+        <div style={{ display: "flex", "align-items": "center", gap: "12px", position: "relative" }}>
+          <img src="/logo.png" alt="SMicroDB" style={{ width: "24px", height: "24px" }} />
           <span style={{ "font-weight": "700", "font-size": "14px" }}>SMicroDB</span>
           <Toolbar
             onNew={handleNew}
@@ -112,12 +120,13 @@ const AppShell: Component = () => {
             onZoomOut={noop}
             onZoomReset={noop}
             onToggleGrid={() => setShowGrid(!showGrid())}
-            onSettings={noop}
+            onSettings={() => setSettingsOpen(!settingsOpen())}
             onMCPStart={noop}
             onMCPStatus={noop}
             canUndo={commandHistory.canUndo}
             canRedo={commandHistory.canRedo}
           />
+          <SettingsPanel open={settingsOpen()} onClose={() => setSettingsOpen(false)} />
         </div>
         <div style={{ display: "flex", "align-items": "center", gap: "8px" }}>
           <SaveStatus />
@@ -150,12 +159,40 @@ const AppShell: Component = () => {
           padding: "12px",
         }}
       >
-        <p style={{ color: "var(--color-text-muted)", "font-size": "12px" }}>Tables panel</p>
+        <Sidebar />
       </aside>
 
       <main style={{ position: "relative", overflow: "hidden" }}>
-        <Canvas showGrid={showGrid()} />
+        <Canvas showGrid={showGrid()} onContextMenu={(x, y) => setRadialMenu({ x, y })} />
+        <div
+          style={{
+            position: "absolute",
+            bottom: "12px",
+            right: "12px",
+            background: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+            "border-radius": "var(--radius-md)",
+            padding: "4px",
+          }}
+        >
+          <ZoomControl />
+        </div>
       </main>
+      <Show when={radialMenu()}>
+        <RadialMenu
+          x={radialMenu()!.x}
+          y={radialMenu()!.y}
+          items={getCanvasMenuItems({
+            onDelete: () => { const ids = [...diagramStore.state.selectedIds]; ids.forEach((id) => { schemaStore.removeTable(id); diagramStore.removeNode(id); }); diagramStore.select(null); },
+            onDuplicate: noop,
+            onArrange: noop,
+            onAddTable: handleNew,
+            onColor: noop,
+            onBringFront: noop,
+          })}
+          onClose={() => setRadialMenu(null)}
+        />
+      </Show>
     </div>
   );
 };

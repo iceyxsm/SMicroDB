@@ -20,9 +20,9 @@ const TableNode: Component<TableNodeProps> = (props) => {
         top: `${props.position.y}px`,
         "min-width": "200px",
         background: "var(--color-surface)",
-        border: `1px solid ${props.selected ? "var(--color-primary)" : "var(--color-border)"}`,
+        border: "1px solid var(--color-border)",
         "border-radius": "var(--radius-md)",
-        "box-shadow": props.selected ? "0 0 0 2px var(--color-primary)" : "none",
+        "box-shadow": "none",
         "user-select": "none",
       }}
       onClick={() => props.onSelect(props.table.id)}
