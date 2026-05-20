@@ -1,0 +1,47 @@
+{
+  "name": "smicrodb",
+  "version": "0.1.0",
+  "description": "A lightweight, Visual database schema designer with built-in MCP support",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write ."
+  },
+  "keywords": [
+    "database",
+    "schema",
+    "designer",
+    "erd",
+    "solidjs",
+    "mcp"
+  ],
+  "author": "iceyxsm",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iceyxsm/SMicroDB.git"
+  },
+  "dependencies": {
+    "@solidjs/router": "^0.16.1",
+    "solid-js": "^1.9.13"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.15",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@solidjs/testing-library": "^0.8.10",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@types/node": "^25.9.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.13",
+    "vite-plugin-solid": "^2.11.12",
+    "vitest": "^4.1.6"
+  }
+}
