@@ -13,6 +13,8 @@ interface TableEditorProps {
 const TableEditor: Component<TableEditorProps> = (props) => {
   const [columnOptions, setColumnOptions] = createSignal<string | null>(null);
   const [commentOpen, setCommentOpen] = createSignal(false);
+  const [colDragIndex, setColDragIndex] = createSignal<number | null>(null);
+  const [colDragOverIndex, setColDragOverIndex] = createSignal<number | null>(null);
 
   function updateName(name: string) {
     schemaStore.updateTable(props.table.id, { name });
@@ -65,6 +67,13 @@ const TableEditor: Component<TableEditorProps> = (props) => {
     schemaStore.updateTable(props.table.id, { columns: updated });
   }
 
+  function reorderColumns(fromIndex: number, toIndex: number) {
+    const updated = [...props.table.columns];
+    const [moved] = updated.splice(fromIndex, 1);
+    updated.splice(toIndex, 0, moved);
+    schemaStore.updateTable(props.table.id, { columns: updated });
+  }
+
   function deleteTable() {
     schemaStore.removeTable(props.table.id);
   }
@@ -82,9 +91,15 @@ const TableEditor: Component<TableEditorProps> = (props) => {
       </div>
 
       <For each={props.table.columns}>
-        {(col) => (
-          <div style={{ display: "flex", "align-items": "center", gap: "4px", "margin-bottom": "4px", position: "relative" }}>
-            <GripVertical size={10} color="var(--color-text-muted)" style={{ cursor: "grab", "flex-shrink": "0" }} />
+        {(col, index) => (
+          <div
+            draggable={true}
+            onDragStart={() => setColDragIndex(index())}
+            onDragOver={(e) => { e.preventDefault(); setColDragOverIndex(index()); }}
+            onDrop={() => { const from = colDragIndex(); if (from !== null && from !== index()) reorderColumns(from, index()); setColDragIndex(null); setColDragOverIndex(null); }}
+            onDragEnd={() => { setColDragIndex(null); setColDragOverIndex(null); }}
+            style={{ display: "flex", "align-items": "center", gap: "4px", "margin-bottom": "4px", position: "relative", opacity: colDragIndex() === index() ? "0.5" : "1", "border-top": colDragOverIndex() === index() && colDragIndex() !== index() ? "2px solid var(--color-primary)" : "2px solid transparent" }}
+          >            <GripVertical size={10} color="var(--color-text-muted)" style={{ cursor: "grab", "flex-shrink": "0" }} />
             <input
               type="text"
               value={col.name}

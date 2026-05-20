@@ -3,6 +3,30 @@ import { Key } from "lucide-solid";
 import type { Column, Table } from "@core/types";
 import type { Position } from "@core/types";
 
+const TYPE_SHORT: Record<string, string> = {
+  integer: "INT",
+  bigint: "BIGINT",
+  smallint: "SINT",
+  serial: "SER",
+  varchar: "VCHAR",
+  text: "TXT",
+  boolean: "BOOL",
+  date: "DATE",
+  timestamp: "TS",
+  uuid: "UUID",
+  json: "JSON",
+  jsonb: "JSONB",
+  numeric: "NUM",
+  real: "REAL",
+  bytea: "BIN",
+};
+
+const MAX_TYPE_ABBREV_LENGTH = 5;
+
+function shortType(type: string): string {
+  return TYPE_SHORT[type.toLowerCase()] || type.toUpperCase().slice(0, MAX_TYPE_ABBREV_LENGTH);
+}
+
 interface TableNodeProps {
   table: Table;
   position: Position;
@@ -42,27 +66,27 @@ const TableNode: Component<TableNodeProps> = (props) => {
         {props.table.name}
       </div>
 
-      <div style={{ padding: "4px 0" }}>
+      <div style={{ padding: "6px 0" }}>
         <For each={props.table.columns}>
           {(column: Column) => (
             <div
               style={{
-                padding: "4px 12px",
-                "font-size": "12px",
+                padding: "6px 14px",
+                "font-size": "14px",
                 display: "flex",
                 "justify-content": "space-between",
                 "align-items": "center",
               }}
             >
-              <span style={{ display: "flex", "align-items": "center", gap: "4px" }}>
-                <span style={{ width: "6px", height: "6px", "border-radius": "50%", background: "var(--color-primary)", "flex-shrink": "0" }} />
+              <span style={{ display: "flex", "align-items": "center", gap: "8px" }}>
+                <span style={{ width: "8px", height: "8px", "border-radius": "50%", background: "var(--color-primary)", "flex-shrink": "0" }} />
                 {column.name}
               </span>
-              <span style={{ display: "flex", "align-items": "center", gap: "4px" }}>
-                {column.primaryKey && <Key size={12} color="var(--color-text-muted)" />}
-                {column.nullable && <span style={{ color: "var(--color-warning)", "font-weight": "700", "font-size": "12px" }}>?</span>}
-                <span style={{ color: "#e5a00d", "font-family": "var(--font-mono)" }}>
-                  {column.type.toUpperCase()}
+              <span style={{ display: "flex", "align-items": "center", gap: "6px" }}>
+                {column.primaryKey && <Key size={14} color="var(--color-text-muted)" />}
+                {column.nullable && <span style={{ color: "var(--color-warning)", "font-weight": "700", "font-size": "13px" }}>?</span>}
+                <span style={{ color: "#e5a00d", "font-family": "var(--font-mono)", "font-size": "12px" }}>
+                  {shortType(column.type)}
                 </span>
               </span>
             </div>

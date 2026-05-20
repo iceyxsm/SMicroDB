@@ -13,7 +13,7 @@ interface TabBarProps {
   tabs: TabInfo[];
 }
 
-const VISIBLE_COUNT = 3;
+const VISIBLE_COUNT = 2;
 
 const TabBar: Component<TabBarProps> = (props) => {
   const [startIndex, setStartIndex] = createSignal(0);
