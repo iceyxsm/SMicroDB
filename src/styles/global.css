@@ -93,3 +93,11 @@ body {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
 }
+
+.menu-item:hover {
+  background: var(--color-border) !important;
+}
+
+.table-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}

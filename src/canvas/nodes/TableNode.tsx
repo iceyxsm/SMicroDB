@@ -49,6 +49,7 @@ const TableNode: Component<TableNodeProps> = (props) => {
         "border-radius": "var(--radius-md)",
         "box-shadow": props.selected ? "0 0 8px rgba(99, 102, 241, 0.2)" : "0 2px 8px rgba(0, 0, 0, 0.2)",
         "user-select": "none",
+        overflow: "hidden",
       }}
       onClick={() => props.onSelect(props.table.id)}
     >

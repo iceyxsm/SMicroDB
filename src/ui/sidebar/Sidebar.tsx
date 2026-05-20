@@ -78,6 +78,7 @@ interface TableRowProps {
 const TableRow: Component<TableRowProps> = (props) => {
   return (
     <div
+      class="table-row"
       style={{
         "margin-bottom": "6px",
         "border-left": `3px solid ${props.table.color || DEFAULT_TABLE_COLOR}`,
@@ -275,7 +276,12 @@ const TableTabContent: Component<TableTabContentProps> = (props) => {
               dragging={props.dragIndex() === index()}
               dragOver={props.dragOverIndex() === index() && props.dragIndex() !== index()}
               searchActive={!!props.searchQuery()}
-              onSelect={() => diagramStore.select(table.id)}
+              onSelect={() => {
+                diagramStore.select(table.id);
+                if (!props.expandedTables().has(table.id)) {
+                  props.toggleExpand(table.id);
+                }
+              }}
               onToggleExpand={() => props.toggleExpand(table.id)}
               onToggleVisibility={() => props.toggleVisibility(table.id)}
               onDragStart={() => props.setDragIndex(index())}
