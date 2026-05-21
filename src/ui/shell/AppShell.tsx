@@ -1,11 +1,12 @@
-import { type Component, Show, createSignal } from "solid-js";
+import { type Component, Show, createSignal, onCleanup } from "solid-js";
 import { Sun, Moon } from "lucide-solid";
 import Canvas from "@canvas/Canvas";
 import { useTheme } from "@ui/theme";
 import Toolbar from "@ui/toolbar/Toolbar";
-import { commandHistory } from "@core/commands";
 import { schemaStore } from "@engine/schema-store";
 import { diagramStore } from "@engine/diagram-store";
+import { historyStore } from "@engine/history-store";
+import { dialectRegistry } from "@dialects/index";
 
 import ZoomControl from "@ui/toolbar/ZoomControl";
 import SettingsPanel from "@ui/settings/SettingsPanel";
@@ -18,6 +19,19 @@ const AppShell: Component = () => {
   const [showGrid, setShowGrid] = createSignal(true);
   const [settingsOpen, setSettingsOpen] = createSignal(false);
   const [radialMenu, setRadialMenu] = createSignal<{ x: number; y: number } | null>(null);
+
+  function handleKeyDown(e: KeyboardEvent) {
+    if (e.ctrlKey && e.key === "z" && !e.shiftKey) {
+      e.preventDefault();
+      historyStore.undo();
+    } else if (e.ctrlKey && (e.key === "y" || (e.key === "Z" && e.shiftKey))) {
+      e.preventDefault();
+      historyStore.redo();
+    }
+  }
+
+  document.addEventListener("keydown", handleKeyDown);
+  onCleanup(() => document.removeEventListener("keydown", handleKeyDown));
 
   function handleNew() {
     schemaStore.reset();
@@ -55,7 +69,9 @@ const AppShell: Component = () => {
 
   function handleExportSQL() {
     const schema = schemaStore.state;
-    const blob = new Blob([JSON.stringify(schema, null, 2)], { type: "application/sql" });
+    const dialect = dialectRegistry.get(schema.dialect) ?? dialectRegistry.get("postgres");
+    const sql = dialect ? dialect.generateSQL(schema) : "";
+    const blob = new Blob([sql], { type: "text/sql" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -109,8 +125,8 @@ const AppShell: Component = () => {
             onImportSQL={handleImportSQL}
             onExportSQL={handleExportSQL}
             onExportJSON={handleExportJSON}
-            onUndo={() => commandHistory.undo()}
-            onRedo={() => commandHistory.redo()}
+            onUndo={() => historyStore.undo()}
+            onRedo={() => historyStore.redo()}
             onCut={noop}
             onCopy={noop}
             onPaste={noop}
@@ -123,8 +139,8 @@ const AppShell: Component = () => {
             onSettings={() => setSettingsOpen(!settingsOpen())}
             onMCPStart={noop}
             onMCPStatus={noop}
-            canUndo={commandHistory.canUndo}
-            canRedo={commandHistory.canRedo}
+            canUndo={historyStore.canUndo()}
+            canRedo={historyStore.canRedo()}
           />
           <SettingsPanel open={settingsOpen()} onClose={() => setSettingsOpen(false)} />
         </div>
