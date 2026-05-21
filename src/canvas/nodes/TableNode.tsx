@@ -88,11 +88,18 @@ const ColumnTooltipContent: Component<ColumnTooltipContentProps> = (props) => {
   );
 };
 
+export interface ConnectDragInfo {
+  tableId: string;
+  columnId: string;
+}
+
 interface TableNodeProps {
   table: Table;
   position: Position;
   selected: boolean;
   onSelect: (tableId: string) => void;
+  onConnectStart?: (info: ConnectDragInfo, e: PointerEvent) => void;
+  onConnectEnd?: (info: ConnectDragInfo) => void;
 }
 
 const TOOLTIP_OFFSET = 8;
@@ -109,6 +116,17 @@ const TableNode: Component<TableNodeProps> = (props) => {
   });
 
   const hoveredColumn = () => props.table.columns.find((c) => c.id === hoveredCol());
+
+  const handleDotPointerDown = (columnId: string, e: PointerEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    props.onConnectStart?.({ tableId: props.table.id, columnId }, e);
+  };
+
+  const handleDotPointerUp = (columnId: string, e: PointerEvent) => {
+    e.stopPropagation();
+    props.onConnectEnd?.({ tableId: props.table.id, columnId });
+  };
 
   return (
     <div
@@ -153,6 +171,8 @@ const TableNode: Component<TableNodeProps> = (props) => {
           {(column: Column, index) => (
             <div
               ref={(el) => { if (hoveredCol() === column.id) setReferenceEl(el); }}
+              data-column-id={column.id}
+              data-table-column={`${props.table.id}:${column.id}`}
               style={{
                 position: "relative",
                 padding: "8px 14px",
@@ -167,7 +187,28 @@ const TableNode: Component<TableNodeProps> = (props) => {
               onPointerLeave={() => { setHoveredCol(null); setReferenceEl(null); }}
             >
               <span style={{ display: "flex", "align-items": "center", gap: "8px" }}>
-                <span style={{ width: "8px", height: "8px", "border-radius": "50%", background: "var(--color-primary)", "flex-shrink": "0" }} />
+                <span
+                  data-connect-dot={`${props.table.id}:${column.id}`}
+                  onPointerDown={(e) => handleDotPointerDown(column.id, e)}
+                  onPointerUp={(e) => handleDotPointerUp(column.id, e)}
+                  style={{
+                    width: "8px",
+                    height: "8px",
+                    "border-radius": "50%",
+                    background: "var(--color-primary)",
+                    "flex-shrink": "0",
+                    cursor: "crosshair",
+                    transition: "transform 0.1s ease, box-shadow 0.1s ease",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.transform = "scale(1.5)";
+                    (e.currentTarget as HTMLElement).style.boxShadow = "0 0 4px var(--color-primary)";
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLElement).style.transform = "scale(1)";
+                    (e.currentTarget as HTMLElement).style.boxShadow = "none";
+                  }}
+                />
                 {column.name}
               </span>
               <span style={{ display: "flex", "align-items": "center", gap: "6px" }}>
