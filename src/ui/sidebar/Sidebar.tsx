@@ -8,6 +8,7 @@ import { useMaxOpenTables } from "@ui/settings/max-open-tables";
 import type { Table } from "@core/types";
 import TabBar from "@ui/sidebar/TabBar";
 import TableEditor from "@ui/sidebar/TableEditor";
+import RelationshipsTab from "@ui/sidebar/RelationshipsTab";
 
 type SidebarTab = "tables" | "relationships" | "areas" | "notes" | "types";
 
@@ -388,7 +389,10 @@ const Sidebar: Component = () => {
           toggleVisibility={toggleVisibility}
         />
       </Show>
-      <Show when={activeTab() !== "tables"}>
+      <Show when={activeTab() === "relationships"}>
+        <RelationshipsTab />
+      </Show>
+      <Show when={activeTab() !== "tables" && activeTab() !== "relationships"}>
         <div style={{ flex: "1", display: "flex", "align-items": "center", "justify-content": "center" }}>
           <p style={{ color: "var(--color-text-muted)", "font-size": "11px" }}>Coming soon</p>
         </div>
